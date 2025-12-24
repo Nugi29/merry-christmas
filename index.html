@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Magical Christmas Gift</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Great+Vibes&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --deep-blue: #090a1f;
+            --purple-haze: #2b1055;
+            --gold: #ffd700;
+            --snow-white: #f0faff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--deep-blue);
+            overflow: hidden; /* Locked until gift is opened */
+            font-family: 'Cinzel', serif;
+            color: white;
+        }
+
+        /* --- MAGIC CURSOR --- */
+        .cursor-trail {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: var(--gold);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            box-shadow: 0 0 10px var(--gold), 0 0 20px orange;
+            animation: fadeTrail 1s linear forwards;
+        }
+        
+        .cursor-trail.sparkle {
+            background: white;
+            box-shadow: 0 0 15px white, 0 0 30px cyan;
+            animation: fadeTrail 0.8s linear forwards, spin 0.8s linear;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeTrail {
+            0% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0); }
+        }
+
+        /* --- OPENING SCENE (GIFT) --- */
+        #intro-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: radial-gradient(circle at center, #1a1a2e 0%, #000 100%);
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: transform 1.5s ease-in-out, opacity 1.5s ease;
+        }
+
+        .gift-box {
+            font-size: 100px;
+            cursor: pointer;
+            animation: bounce 2s infinite, giftGlow 2s infinite alternate;
+            filter: drop-shadow(0 0 30px rgba(255, 215, 0, 0.5));
+            transition: transform 0.3s;
+        }
+
+        .gift-box:hover { 
+            transform: scale(1.1); 
+            animation: bounce 2s infinite, shake 0.5s infinite, giftGlow 0.3s infinite alternate;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: rotate(-5deg) scale(1.1); }
+            50% { transform: rotate(5deg) scale(1.1); }
+        }
+        
+        @keyframes giftGlow {
+            0% { filter: drop-shadow(0 0 30px rgba(255, 215, 0, 0.5)); }
+            100% { filter: drop-shadow(0 0 50px rgba(255, 100, 0, 0.8)); }
+        }
+
+        .click-text {
+            margin-top: 20px;
+            font-family: 'Segoe UI', sans-serif;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            opacity: 0.7;
+            animation: pulse 2s infinite;
+        }
+
+        /* --- MAIN PARALLAX WORLD --- */
+        .world {
+            height: 100vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            perspective: 1px;
+            scroll-behavior: smooth;
+            opacity: 0; /* Hidden initially */
+            transition: opacity 2s ease;
+            position: relative;
+        }
+
+        /* Santa Animation */
+        #santaDroppingTrees {
+            position: absolute;
+            top: -150px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 400px;
+            height: 400px;
+            pointer-events: none;
+            filter: drop-shadow(0 0 20px rgba(255,255,255,0.3));
+            z-index: 10;
+        }
+
+        /* Aurora Borealis Effect */
+        .sky-aurora {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 150vh;
+            background: linear-gradient(45deg, #090a1f 0%, #020111 40%, #16213e 100%);
+            z-index: -2;
+        }
+
+        .aurora-lights {
+            position: absolute;
+            top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle at 30% 50%, rgba(0,255,128,0.15) 0%, rgba(138,43,226,0.15) 30%, rgba(0,150,255,0.1) 60%, transparent 70%);
+            filter: blur(60px);
+            animation: auroraMove 15s infinite alternate;
+            z-index: -1;
+        }
+        
+        .aurora-lights::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 70% 40%, rgba(255,0,128,0.1) 0%, rgba(0,255,200,0.1) 50%, transparent 70%);
+            filter: blur(80px);
+            animation: auroraMove 20s infinite alternate-reverse;
+        }
+
+        @keyframes auroraMove {
+            0% { transform: rotate(0deg) translate(0,0); }
+            50% { transform: rotate(5deg) translate(-30px, 30px); }
+            100% { transform: rotate(10deg) translate(-20px, 20px); }
+        }
+
+        /* Parallax Groups */
+        .parallax-group {
+            position: relative;
+            height: 100vh;
+            transform-style: preserve-3d;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .parallax-layer {
+            position: absolute;
+            top: 0; right: 0; bottom: 0; left: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Layer Depths */
+        .layer-back { transform: translateZ(-2px) scale(3); z-index: 1; }
+        .layer-mid { transform: translateZ(-1px) scale(2); z-index: 2; }
+        .layer-front { transform: translateZ(0) scale(1); z-index: 3; }
+
+        /* Graphics */
+
+        .mountains-bg {
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%231a1a2e' d='M0,192L48,197.3C96,203,192,213,288,229.3C384,245,480,267,576,250.7C672,235,768,181,864,181.3C960,181,1056,235,1152,234.7C1248,235,1344,181,1392,154.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z' /%3E%3C/svg%3E") no-repeat bottom center;
+            background-size: cover;
+            width: 100%; height: 100%;
+            pointer-events: none;
+        }
+
+        /* --- THE LETTER --- */
+        .letter-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 60px 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            text-align: center;
+            max-width: 600px;
+            margin: 0 20px;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+            position: relative;
+            transform: translateY(50px);
+            opacity: 0;
+            transition: all 1s ease;
+        }
+
+        .letter-visible {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 4rem;
+            color: var(--gold);
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+            margin-bottom: 20px;
+        }
+
+        p {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .signature {
+            margin-top: 30px;
+            font-style: italic;
+            font-size: 1.1rem;
+            opacity: 0.8;
+        }
+
+        /* Animations */
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+        @keyframes pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+
+        /* Stars */
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 3px white;
+            animation: twinkle 3s infinite;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.5); }
+        }
+        
+        /* Shooting Stars */
+        .shooting-star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 10px white, 0 0 20px cyan;
+            animation: shoot 3s linear;
+        }
+        
+        @keyframes shoot {
+            0% { transform: translate(0, 0); opacity: 1; }
+            70% { opacity: 1; }
+            100% { transform: translate(-300px, 300px); opacity: 0; }
+        }
+        
+        /* Floating Ornaments */
+        .ornament {
+            position: absolute;
+            font-size: 2rem;
+            cursor: pointer;
+            animation: float 6s ease-in-out infinite;
+            transition: transform 0.3s;
+            filter: drop-shadow(0 0 5px rgba(255,215,0,0.5));
+        }
+        
+        .ornament:hover {
+            transform: scale(1.5) rotate(20deg);
+            filter: drop-shadow(0 0 20px rgba(255,215,0,1));
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(10deg); }
+        }
+        
+        /* Christmas Trees */
+        .xmas-tree {
+            font-size: 4rem;
+            filter: drop-shadow(0 0 10px rgba(0,255,0,0.3));
+            animation: treeGlow 3s infinite alternate;
+        }
+        
+        @keyframes treeGlow {
+            0% { filter: drop-shadow(0 0 10px rgba(0,255,0,0.3)); }
+            100% { filter: drop-shadow(0 0 25px rgba(255,215,0,0.6)); }
+        }
+        
+        /* Letter Sparkles */
+        .sparkle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--gold);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: sparkleFloat 2s ease-out forwards;
+        }
+        
+        @keyframes sparkleFloat {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+
+        /* Snow */
+        .snowflake {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: fall linear infinite;
+        }
+        @keyframes fall { to { transform: translateY(100vh) rotate(360deg); } }
+
+    </style>
+</head>
+<body>
+
+    <div id="intro-layer">
+        <div class="gift-box" id="openGiftBtn">🎁</div>
+        <div class="click-text">Tap to Unwrap</div>
+    </div>
+
+    <script src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.8.11/dist/dotlottie-wc.js" type="module"></script>
+    
+    <div class="world" id="world">
+        <div class="sky-aurora">
+            <div class="aurora-lights"></div>
+        </div>
+
+        <div style="height: 200vh;"> <div class="parallax-group">
+                <div class="parallax-layer layer-back">
+                </div>
+                <div class="parallax-layer layer-mid">
+                    <div class="mountains-bg"></div>
+                    <div class="xmas-tree" style="position: absolute; left: 15%; bottom: 0;">🎄</div>
+                    <div class="xmas-tree" style="position: absolute; right: 20%; bottom: 0; font-size: 5rem;">🎄</div>
+                </div>
+                <div class="parallax-layer layer-front">
+                    <dotlottie-wc id="santaDroppingTrees" src="https://lottie.host/2dad664c-661a-4a9f-a2c4-b075a2e9d63d/eRipKfsFzH.lottie" autoplay loop style="width: 900px;height: 900px"></dotlottie-wc>
+                    <div class="ornament" style="top: 20%; left: 15%; animation-delay: 0s;">🔴</div>
+                    <div class="ornament" style="top: 30%; right: 20%; animation-delay: 1s;">⭐</div>
+                    <div class="ornament" style="top: 60%; left: 25%; animation-delay: 2s;">🎀</div>
+                    <div class="ornament" style="top: 50%; right: 15%; animation-delay: 1.5s;">🔵</div>
+                    <h2 style="margin-top: -100px; font-size: 2rem; text-shadow: 0 0 10px black;">Scroll Down</h2>
+                    <div style="position:absolute; bottom: 100px; font-size: 2rem; animation: bounce 2s infinite;">⬇</div>
+                </div>
+            </div>
+
+            <div class="parallax-group" style="height: 100vh;">
+                <div class="parallax-layer layer-front">
+                    <div class="letter-container" id="letter">
+                        <div style="font-size: 3rem; margin-bottom: 10px;">🎄</div>
+                        <h1 id="greetingTitle">Merry Christmas</h1>
+                        
+                        <p>In this magical season, may your days be bright, your heart be light, and your year be filled with success.</p>
+                        <p>Wishing you moments of peace and pure joy.</p>
+                        
+                        <div class="signature">
+                            Sent with warmth by <br>
+                            <span id="senderName" style="color: var(--gold); font-size: 1.5em;">Nugitha</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="parallax-group" style="height: 100vh;">
+                <div class="parallax-layer layer-front">
+                    <dotlottie-wc src="https://lottie.host/f80c2236-f1da-48a5-819e-92a2df943860/J2CaeuLfkP.lottie" style="width: 600px; height: 600px; filter: drop-shadow(0 0 20px rgba(0,255,0,0.3));" autoplay loop></dotlottie-wc>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Christmas Background Music - Using YouTube Embed Hidden -->
+    <iframe id="bgMusic" 
+            width="0" 
+            height="0" 
+            src="https://www.youtube.com/embed/TLAnwt90VZk?autoplay=0&loop=1&playlist=TLAnwt90VZk&enablejsapi=1" 
+            frameborder="0" 
+            allow="autoplay; encrypted-media" 
+            style="display:none;">
+    </iframe>
+    
+    <script src="https://www.youtube.com/iframe_api"></script>
+
+    <script>
+        let player;
+        
+        // YouTube API callback
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('bgMusic', {
+                events: {
+                    'onReady': onPlayerReady
+                }
+            });
+        }
+        
+        function onPlayerReady(event) {
+            event.target.setVolume(20); // Set volume to 20%
+        }
+        
+        // --- 1. MAGIC CURSOR ---
+        document.addEventListener('mousemove', (e) => {
+            const particle = document.createElement('div');
+            particle.classList.add('cursor-trail');
+            
+            // Occasionally make a sparkle instead
+            if(Math.random() > 0.7) {
+                particle.classList.add('sparkle');
+            }
+            
+            particle.style.left = e.pageX + 'px';
+            particle.style.top = e.pageY + 'px';
+            
+            // Randomize size slightly
+            const size = Math.random() * 8 + 4;
+            particle.style.width = size + 'px';
+            particle.style.height = size + 'px';
+            
+            document.body.appendChild(particle);
+            setTimeout(() => { particle.remove(); }, 1000);
+        });
+
+        // --- 2. URL PARAMETER LOGIC ---
+        const urlParams = new URLSearchParams(window.location.search);
+        
+        // RECIPIENT LOGIC (Who is this for?)
+        const toName = urlParams.get('to');
+        const titleElement = document.getElementById('greetingTitle');
+        if (toName) {
+            titleElement.innerHTML = `Merry Christmas,<br>${decodeURIComponent(toName)}`;
+        }
+
+        // SENDER LOGIC (Who sent it?)
+        const fromName = urlParams.get('from');
+        if (fromName) {
+            document.getElementById('senderName').textContent = decodeURIComponent(fromName);
+        }
+
+        // --- 3. UNWRAP INTERACTION ---
+        const openBtn = document.getElementById('openGiftBtn');
+        const introLayer = document.getElementById('intro-layer');
+        const world = document.getElementById('world');
+        const audio = document.getElementById('bgMusic');
+
+        openBtn.addEventListener('click', () => {
+            // Explode Effect
+            openBtn.style.transform = "scale(5)";
+            openBtn.style.opacity = "0";
+            
+            // Play YouTube music
+            if (player && player.playVideo) {
+                player.playVideo();
+            } else {
+                // Fallback to iframe src method
+                const musicFrame = document.getElementById('bgMusic');
+                musicFrame.src = musicFrame.src.replace('autoplay=0', 'autoplay=1');
+            }
+
+            // Transition
+            setTimeout(() => {
+                introLayer.style.opacity = '0';
+                setTimeout(() => {
+                    introLayer.style.display = 'none';
+                    document.body.style.overflow = 'hidden'; 
+                    // Let the world div handle scrolling
+                    world.style.opacity = '1';
+                }, 1000);
+            }, 500);
+
+            // Create confetti explosion
+            createConfetti();
+        });
+
+        // --- 4. SCROLL OBSERVER & LETTER ANIMATION ---
+        const letter = document.getElementById('letter');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    letter.classList.add('letter-visible');
+                    // Add sparkles when letter appears
+                    setTimeout(() => createLetterSparkles(), 500);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        observer.observe(letter);
+
+        // --- 5. HEAVY SNOWFALL ---
+        function createSnow() {
+            const snow = document.createElement('div');
+            snow.classList.add('snowflake');
+            
+            // Random horizontal position
+            snow.style.left = Math.random() * 100 + 'vw';
+            
+            // Random size for depth perception
+            const size = Math.random() * 5 + 2; 
+            snow.style.width = size + 'px';
+            snow.style.height = size + 'px';
+            
+            // Random Opacity
+            snow.style.opacity = Math.random() * 0.7 + 0.3;
+            
+            // Random blur for depth (far away snow looks blurry)
+            if(Math.random() > 0.5) {
+                snow.style.filter = `blur(${Math.random() * 2}px)`;
+            }
+
+            // Fall speed
+            snow.style.animationDuration = Math.random() * 2 + 3 + 's'; // Faster: 3-5 seconds
+            
+            world.appendChild(snow);
+            
+            // Remove snow after animation
+            setTimeout(() => snow.remove(), 5000);
+        }
+        
+        // Interval reduced to 40ms for heavier snow (25 flakes/sec)
+        setInterval(createSnow, 40);
+
+        // --- 6. CONFETTI FUNCTION ---
+        function createConfetti() {
+            for(let i=0; i<50; i++) {
+                const conf = document.createElement('div');
+                conf.style.position = 'fixed';
+                conf.style.left = '50%';
+                conf.style.top = '50%';
+                conf.style.width = '10px';
+                conf.style.height = '10px';
+                conf.style.backgroundColor = ['#ffd700', '#ff0000', '#00ff00', '#ffffff'][Math.floor(Math.random()*4)];
+                conf.style.zIndex = '3000';
+                
+                const destX = (Math.random() - 0.5) * 1000;
+                const destY = (Math.random() - 0.5) * 1000;
+                
+                conf.style.transition = 'all 1s ease-out';
+                document.body.appendChild(conf);
+
+                setTimeout(() => {
+                    conf.style.transform = `translate(${destX}px, ${destY}px) rotate(${Math.random()*720}deg)`;
+                    conf.style.opacity = '0';
+                }, 10);
+                setTimeout(() => conf.remove(), 1000);
+            }
+        }
+        
+        // --- 7. TWINKLING STARS ---
+        function createStars() {
+            for(let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 150 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                
+                // Vary star sizes
+                const size = Math.random() * 3 + 1;
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                
+                world.appendChild(star);
+            }
+        }
+        
+        // --- 8. SHOOTING STARS ---
+        function createShootingStar() {
+            const star = document.createElement('div');
+            star.classList.add('shooting-star');
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 50 + '%';
+            world.appendChild(star);
+            setTimeout(() => star.remove(), 3000);
+        }
+        
+        // Random shooting stars every 3-8 seconds
+        setInterval(() => {
+            if(Math.random() > 0.5) createShootingStar();
+        }, 5000);
+        
+        // --- 9. ORNAMENT CLICK EFFECT ---
+        document.addEventListener('click', (e) => {
+            if(e.target.classList.contains('ornament')) {
+                // Create mini burst
+                for(let i = 0; i < 10; i++) {
+                    const particle = document.createElement('div');
+                    particle.style.position = 'fixed';
+                    particle.style.left = e.clientX + 'px';
+                    particle.style.top = e.clientY + 'px';
+                    particle.style.width = '5px';
+                    particle.style.height = '5px';
+                    particle.style.backgroundColor = ['#ffd700', '#ff0000', '#00ff00', '#ffffff', '#ff69b4'][Math.floor(Math.random()*5)];
+                    particle.style.borderRadius = '50%';
+                    particle.style.zIndex = '999';
+                    particle.style.pointerEvents = 'none';
+                    
+                    const angle = (Math.PI * 2 * i) / 10;
+                    const distance = 50;
+                    const destX = Math.cos(angle) * distance;
+                    const destY = Math.sin(angle) * distance;
+                    
+                    particle.style.transition = 'all 0.6s ease-out';
+                    document.body.appendChild(particle);
+                    
+                    setTimeout(() => {
+                        particle.style.transform = `translate(${destX}px, ${destY}px)`;
+                        particle.style.opacity = '0';
+                    }, 10);
+                    setTimeout(() => particle.remove(), 600);
+                }
+            }
+        });
+        
+        // --- 10. LETTER SPARKLES ---
+        function createLetterSparkles() {
+            const letterRect = letter.getBoundingClientRect();
+            for(let i = 0; i < 20; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.classList.add('sparkle');
+                sparkle.style.left = (letterRect.left + Math.random() * letterRect.width) + 'px';
+                sparkle.style.top = (letterRect.top + Math.random() * letterRect.height) + 'px';
+                sparkle.style.setProperty('--tx', (Math.random() - 0.5) * 100 + 'px');
+                sparkle.style.setProperty('--ty', (Math.random() - 0.5) * 100 + 'px');
+                sparkle.style.animationDelay = Math.random() * 0.5 + 's';
+                document.body.appendChild(sparkle);
+                setTimeout(() => sparkle.remove(), 2500);
+            }
+        }
+        
+        // Initialize stars when page loads
+        createStars();
+    </script>
+</body>
+</html>
