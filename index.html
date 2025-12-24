@@ -386,34 +386,12 @@
         </div>
     </div>
 
-    <!-- Christmas Background Music - Using YouTube Embed Hidden -->
-    <iframe id="bgMusic" 
-            width="0" 
-            height="0" 
-            src="https://www.youtube.com/embed/TLAnwt90VZk?autoplay=0&loop=1&playlist=TLAnwt90VZk&enablejsapi=1" 
-            frameborder="0" 
-            allow="autoplay; encrypted-media" 
-            style="display:none;">
-    </iframe>
-    
-    <script src="https://www.youtube.com/iframe_api"></script>
+    <!-- Background Music -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="christmas.mp3" type="audio/mpeg">
+    </audio>
 
     <script>
-        let player;
-        
-        // YouTube API callback
-        function onYouTubeIframeAPIReady() {
-            player = new YT.Player('bgMusic', {
-                events: {
-                    'onReady': onPlayerReady
-                }
-            });
-        }
-        
-        function onPlayerReady(event) {
-            event.target.setVolume(20); // Set volume to 20%
-        }
-        
         // --- 1. MAGIC CURSOR ---
         document.addEventListener('mousemove', (e) => {
             const particle = document.createElement('div');
@@ -463,14 +441,9 @@
             openBtn.style.transform = "scale(5)";
             openBtn.style.opacity = "0";
             
-            // Play YouTube music
-            if (player && player.playVideo) {
-                player.playVideo();
-            } else {
-                // Fallback to iframe src method
-                const musicFrame = document.getElementById('bgMusic');
-                musicFrame.src = musicFrame.src.replace('autoplay=0', 'autoplay=1');
-            }
+            // Play background music
+            audio.volume = 0.2; // 20% volume
+            audio.play().catch(e => console.log("Audio play error:", e));
 
             // Transition
             setTimeout(() => {
